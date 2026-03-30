@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lato:wght@300;400;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #1a0a2e;
+    min-height: 100vh;
+    font-family: 'Lato', sans-serif;
+    overflow-x: hidden;
+    color: #f8e8c8;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle 3s infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  .header {
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+    position: relative;
+  }
+
+  .header::before {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #f4c542, transparent);
+    margin: 0 auto 1.5rem;
+  }
+
+  .flag-strip {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 1.2rem;
+    align-items: center;
+  }
+
+  .flag {
+    font-size: 28px;
+    filter: drop-shadow(0 2px 6px rgba(244,197,66,0.4));
+    animation: floatFlag 3s ease-in-out infinite;
+  }
+
+  .flag:last-child { animation-delay: 1.5s; }
+
+  .heart-divider {
+    font-size: 18px;
+    color: #e8728a;
+    filter: drop-shadow(0 0 6px rgba(232,114,138,0.7));
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  @keyframes floatFlag {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    font-style: italic;
+    color: #f4c542;
+    text-shadow: 0 2px 20px rgba(244,197,66,0.4);
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.02em;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #c8a86a;
+    font-weight: 300;
+  }
+
+  .motif-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 1.2rem 0;
+  }
+
+  .motif {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #f4c542;
+    opacity: 0.5;
+  }
+  .motif:nth-child(3) { opacity: 1; width: 12px; height: 12px; margin-top: -2px; }
+
+  .messages-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    margin-top: 1rem;
+  }
+
+  .msg-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(244,197,66,0.18);
+    border-radius: 20px;
+    padding: 1.6rem 1.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+    backdrop-filter: blur(4px);
+  }
+
+  .msg-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .msg-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px var(--glow);
+    border-color: rgba(244,197,66,0.35);
+  }
+
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 0.7rem;
+    display: block;
+  }
+
+  .lang-tag {
+    position: absolute;
+    top: 1rem; right: 1.2rem;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--tag-color);
+    font-weight: 700;
+    opacity: 0.75;
+  }
+
+  .msg-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    line-height: 1.65;
+    color: #f8e8c8;
+    font-style: italic;
+    margin-bottom: 0.6rem;
+  }
+
+  .msg-translation {
+    font-size: 0.8rem;
+    color: #a89070;
+    letter-spacing: 0.05em;
+    font-weight: 300;
+  }
+
+  .msg-note {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 0.88rem;
+    color: #c8a86a;
+    line-height: 1.6;
+  }
+
+  /* Card variants */
+  .card-nepali { --accent: linear-gradient(90deg, #e8404a, #f4c542); --glow: rgba(232,64,74,0.15); --tag-color: #f4a8ac; }
+  .card-burmese { --accent: linear-gradient(90deg, #f4c542, #4CAF8C); --glow: rgba(76,175,140,0.15); --tag-color: #8FD4B4; }
+  .card-english { --accent: linear-gradient(90deg, #9b8fff, #e8728a); --glow: rgba(155,143,255,0.15); --tag-color: #c5beff; }
+  .card-bilingual { --accent: linear-gradient(90deg, #e8728a, #f4c542, #4CAF8C); --glow: rgba(244,197,66,0.15); --tag-color: #f4c542; }
+
+  .ornament {
+    position: absolute;
+    bottom: -18px; right: -18px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 1px solid rgba(244,197,66,0.1);
+    opacity: 0.4;
+  }
+  .ornament::after {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(244,197,66,0.08);
+  }
+
+  .footer-line {
+    text-align: center;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(244,197,66,0.12);
+  }
+
+  .footer-names {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #f4c542;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  .footer-sub {
+    font-size: 0.75rem;
+    color: #7a6040;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+  }
+
+  .lotuses {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 1rem;
+    font-size: 20px;
+    opacity: 0.7;
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="page">
+  <div class="header fade-in">
+    <div class="flag-strip">
+      <span class="flag">🇲🇲</span>
+      <span class="heart-divider">♥</span>
+      <span class="flag">🇳🇵</span>
+    </div>
+    <h1 class="title">For My Raikun Yaya</h1>
+    <p class="subtitle">A love letter in two hearts, one soul</p>
+    <div class="motif-row">
+      <div class="motif"></div><div class="motif"></div><div class="motif"></div><div class="motif"></div><div class="motif"></div>
+    </div>
+  </div>
+
+  <div class="messages-grid">
+
+    <div class="msg-card card-bilingual fade-in" style="animation-delay:0.1s">
+      <span class="lang-tag">Bilingual ✦</span>
+      <span class="card-icon">🌸</span>
+      <p class="msg-text">"ချစ်တယ် နဲ့ माया गर्छु — both say the same thing: you are my whole world."</p>
+      <p class="msg-translation">Burmese: I love you &nbsp;·&nbsp; Nepali: I love you</p>
+      <p class="msg-note">Two languages. Two cultures. One feeling that needs no translation when I look at you, Yaya. 🌺</p>
+      <div class="ornament"></div>
+    </div>
+
+    <div class="msg-card card-nepali fade-in" style="animation-delay:0.2s">
+      <span class="lang-tag">Nepali ✦</span>
+      <span class="card-icon">🔴</span>
+      <p class="msg-text">"तिमी मेरो जिन्दगीको सबभन्दा सुन्दर फूल हौ — the rhododendron that blooms in every season of my heart."</p>
+      <p class="msg-translation">You are the most beautiful flower of my life</p>
+      <p class="msg-note">The rhododendron is Nepal's flower — as rare, proud, and breathtaking as you, my love. 🌹</p>
+      <div class="ornament"></div>
+    </div>
+
+    <div class="msg-card card-burmese fade-in" style="animation-delay:0.3s">
+      <span class="lang-tag">Burmese ✦</span>
+      <span class="card-icon">🪷</span>
+      <p class="msg-text">"မင်းသည် ကျွန်တော်၏ ကြယ်ပမာ တောက်ပနေသည် — you shine in my sky brighter than the Shwedagon's gold."</p>
+      <p class="msg-translation">You shine like my star</p>
+      <p class="msg-note">The golden Shwedagon Pagoda of Yangon — beautiful, timeless, irreplaceable — just like you, Yaya. ✨</p>
+      <div class="ornament"></div>
+    </div>
+
+    <div class="msg-card card-english fade-in" style="animation-delay:0.4s">
+      <span class="lang-tag">From the heart ✦</span>
+      <span class="card-icon">💌</span>
+      <p class="msg-text">"The Irrawaddy and the Bagmati flow to different seas, but our hearts found the same shore."</p>
+      <p class="msg-translation">Irrawaddy — Myanmar's great river &nbsp;·&nbsp; Bagmati — Nepal's sacred river</p>
+      <p class="msg-note">Miles, mountains, and rivers between our homes — yet somehow the universe decided we should meet. I'm grateful every single day. 🌊</p>
+      <div class="ornament"></div>
+    </div>
+
+    <div class="msg-card card-bilingual fade-in" style="animation-delay:0.5s">
+      <span class="lang-tag">Good morning ✦</span>
+      <span class="card-icon">☀️</span>
+      <p class="msg-text">"မင်္ဂလာနံနက်ခင်းပါ, ချစ်ရတဲ့ Yaya — शुभ प्रभात, मेरो मायालु — every morning is beautiful because of you."</p>
+      <p class="msg-translation">Good morning my love — in Burmese & Nepali</p>
+      <p class="msg-note">Wake up knowing you are cherished in every language my heart knows how to speak. 🌄</p>
+      <div class="ornament"></div>
+    </div>
+
+    <div class="msg-card card-nepali fade-in" style="animation-delay:0.6s">
+      <span class="lang-tag">Always ✦</span>
+      <span class="card-icon">⛰️</span>
+      <p class="msg-text">"जसरी हिमालय सधैं त्यहाँ छ, त्यसरी नै म तिम्रो लागि सधैं यहाँ छु — steady, unmovable, forever yours."</p>
+      <p class="msg-translation">Just as the Himalayas are always there, I am always here for you</p>
+      <p class="msg-note">The Himalayas don't move for storms. And I won't move from your side no matter what, Raikun Yaya. 🏔️</p>
+      <div class="ornament"></div>
+    </div>
+
+    <div class="msg-card card-burmese fade-in" style="animation-delay:0.7s">
+      <span class="lang-tag">Goodnight ✦</span>
+      <span class="card-icon">🌙</span>
+      <p class="msg-text">"သင်ကို ပိုင်ဆိုင်ရသည်မှာ ကံကောင်းသည် — having you in my life is the greatest luck I have ever known."</p>
+      <p class="msg-translation">I am so lucky to have you</p>
+      <p class="msg-note">Sweet dreams, my lotus. When you sleep, know that someone on this earth is endlessly grateful you exist. 🌸</p>
+      <div class="ornament"></div>
+    </div>
+
+  </div>
+
+  <div class="footer-line fade-in" style="animation-delay:0.85s">
+    <div class="footer-names">Yaya & her Raikun 💛</div>
+    <p class="footer-sub">Myanmar × Nepal — Written with love</p>
+    <div class="lotuses">🌺 🪷 🌸</div>
+  </div>
+
+</div>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*5}s;animation-duration:${2+Math.random()*3}s;`;
+    starsEl.appendChild(s);
+  }
+</script>
+</body>
+</html>
